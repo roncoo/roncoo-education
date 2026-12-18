@@ -41,48 +41,55 @@ public final class DocUtil {
             }
             // excel 97~2003
             if (fileName.endsWith(".xls")) {
-                HSSFWorkbook workbook = new HSSFWorkbook(is);
-                int sheetNums = workbook.getNumberOfSheets();
-                if (sheetNums > 0) {
-                    return workbook.getSheetAt(0).getRowBreaks().length + 1;
+                try (HSSFWorkbook workbook = new HSSFWorkbook(is)) {
+                    int sheetNums = workbook.getNumberOfSheets();
+                    if (sheetNums > 0) {
+                        return workbook.getSheetAt(0).getRowBreaks().length + 1;
+                    }
+                    return 0;
                 }
-                return 0;
             }
             // excel 新版
             if (fileName.endsWith(".xlsx")) {
-                XSSFWorkbook xwb = new XSSFWorkbook(is);
-                int sheetNums = xwb.getNumberOfSheets();
-                if (sheetNums > 0) {
-                    return xwb.getSheetAt(0).getRowBreaks().length + 1;
+                try (XSSFWorkbook xwb = new XSSFWorkbook(is)) {
+                    int sheetNums = xwb.getNumberOfSheets();
+                    if (sheetNums > 0) {
+                        return xwb.getSheetAt(0).getRowBreaks().length + 1;
+                    }
+                    return 0;
                 }
-                return 0;
             }
             // word 97~2003
             if (fileName.endsWith(".doc")) {
-                HWPFDocument wordDoc = new HWPFDocument(is);
-                return wordDoc.getSummaryInformation().getPageCount();
+                try (HWPFDocument wordDoc = new HWPFDocument(is)) {
+                    return wordDoc.getSummaryInformation().getPageCount();
+                }
             }
             // word 新版
             if (fileName.endsWith(".docx")) {
-                XWPFDocument wordDoc = new XWPFDocument(is);
-                return wordDoc.getProperties().getExtendedProperties().getUnderlyingProperties().getPages();
+                try (XWPFDocument wordDoc = new XWPFDocument(is)) {
+                    return wordDoc.getProperties().getExtendedProperties().getUnderlyingProperties().getPages();
+                }
             }
 
             // ppt 97~2003
             if (fileName.endsWith(".ppt")) {
-                HSLFSlideShow slideShow = new HSLFSlideShow(is);
-                return slideShow.getSlides().size();
+                try (HSLFSlideShow slideShow = new HSLFSlideShow(is)) {
+                    return slideShow.getSlides().size();
+                }
             }
             // ppt 新版
             if (fileName.endsWith(".pptx")) {
-                XMLSlideShow slideShow = new XMLSlideShow(is);
-                return slideShow.getSlides().size();
+                try (XMLSlideShow slideShow = new XMLSlideShow(is)) {
+                    return slideShow.getSlides().size();
+                }
             }
 
             // pdf
             if (fileName.endsWith(".pdf")) {
-                PDDocument doc = PDDocument.load(is);
-                return doc.getNumberOfPages();
+                try (PDDocument doc = PDDocument.load(is)) {
+                    return doc.getNumberOfPages();
+                }
             }
         } catch (Exception e) {
             log.info("获取文档页数失败！", e);
